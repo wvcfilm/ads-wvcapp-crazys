@@ -437,7 +437,7 @@ button{cursor:pointer}
 (function(){
 "use strict";
 /* Ads WVCapp · versión 1.1 */
-const APP_VERSION = "1.1.2";
+const APP_VERSION = "1.1.3";
 const LIC_VERSION = "1.0";
 const DEFAULT_COLOR = "#38BDF8";
 const DEFAULT_TEMA = {color: DEFAULT_COLOR, logo: "", apariencia: "auto", adColors: {}};
@@ -1082,6 +1082,7 @@ function vAjustes(){
       <button class="btn btn-ghost btn-block" type="button" data-act="logout" id="btnLogout">Cerrar sesión en este teléfono</button>
       <p class="hint" style="margin:0">Privacidad: no anotes nombres completos, teléfonos ni datos de salud.</p>
     </section>
+    ${isAdmin() ? `<button class="btn btn-ghost btn-block" type="button" data-act="verBienvenida">Ver la bienvenida del cliente</button>` : ""}
     <button class="btn btn-ghost btn-block" type="button" data-act="verCondiciones">Condiciones de uso</button>
     <p class="version">Ads WVCapp · Crazy's Fitness · versión ${APP_VERSION}<br>Herramienta de WVC · licencia de uso</p>
   </div>`;
@@ -1783,6 +1784,7 @@ document.addEventListener("click", async (ev)=>{
       vibrar(); await store.save(nr); toast(`${code(r.n)} · videollamada agendada`, "Deshacer", ()=>store.save({...r})); break;
     }
     case "verCondiciones": sheetCondiciones(); break;
+    case "verBienvenida": verBienvenida(); break;
     case "nocerro": sheetNoCerro(id); break;
     case "detalle": sheetDetalle(id); break;
     case "ayuda": sheetAyuda(); break;
@@ -1963,14 +1965,15 @@ async function cargarHistorial(){
 
 
 /* ---------- Bienvenida y licencia de uso ---------- */
-const ICON_APP = '<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#38BDF8"/><rect x="27" y="17" width="46" height="62" rx="6" fill="#FFFFFF"/><rect x="27" y="17" width="9" height="62" rx="4" fill="#DDF2FC"/><circle cx="27" cy="27" r="3" fill="#0B2A3F"/><circle cx="27" cy="38" r="3" fill="#0B2A3F"/><circle cx="27" cy="49" r="3" fill="#0B2A3F"/><circle cx="27" cy="60" r="3" fill="#0B2A3F"/><circle cx="27" cy="71" r="3" fill="#0B2A3F"/><rect x="42" y="29" width="23" height="3" rx="1.5" fill="#B8E3F7"/><rect x="42" y="38" width="23" height="3" rx="1.5" fill="#B8E3F7"/><rect x="42" y="47" width="16" height="3" rx="1.5" fill="#B8E3F7"/><rect x="47" y="70" width="34" height="5" rx="2.5" fill="#0B2A3F"/><rect x="49" y="62" width="7" height="21" rx="2.5" fill="#0B2A3F"/><rect x="72" y="62" width="7" height="21" rx="2.5" fill="#0B2A3F"/><rect x="44" y="66" width="5" height="13" rx="2" fill="#0B2A3F"/><rect x="79" y="66" width="5" height="13" rx="2" fill="#0B2A3F"/></svg>';
+const ICON_APP = '<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#38BDF8"/><g transform="translate(13 34.5) scale(.154)" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,40 60,160 100,40 140,160 180,40"/><polyline points="222,40 262,160 302,40"/><path d="M450.6,54 A60,60 0 1 0 450.6,146"/></g></svg>';
 const wIc = d=>`<span class="w-ico">${svg(d,22,2.2)}</span>`;
 const BIENVENIDA = [
   {kick:"Bienvenido, Nicolás", h:"Tu app para saber qué anuncio te trae alumnos",
    lead:"Cada vez que alguien te escriba por WhatsApp, lo anotas aquí en segundos. Así seguimos a cada persona hasta el final.",
    items:[['<path d="M4 5h16v11H9l-5 4z"/>',"Te escribe","Toca “Nuevo mensaje” y elige de qué anuncio vino."],
           ['<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/>',"Tiene su videollamada","Toca la cámara cuando la agende."],
-          ['<path d="m5 12 5 5 9-10"/>',"Se inscribe","Elige el plan que tomó. Si no cierra, anota lo que te dijo."]]},
+          ['<path d="m5 12 5 5 9-10"/>',"Se inscribe","Elige el plan que tomó. Si no cierra, anota lo que te dijo."],
+          ['<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',"¿Lo dejas para la noche?","Toca “Repaso del día” y anota todos los mensajes de una vez, también los que no respondieron."]]},
   {kick:"Por qué importa", h:"Cada dato que anotas hace crecer tu negocio",
    lead:"Meta solo ve mensajes. Tú ves quién se vuelve alumno. Con eso, Williams trabaja sobre datos reales.",
    items:[['<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',"Optimiza tus anuncios","Con tus registros, Williams ve qué anuncios traen alumnos de verdad y los ajusta para que rindan más."],
@@ -1983,18 +1986,23 @@ const BIENVENIDA = [
           ['<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2"/>',"Es una licencia de uso","Puedes usarla con total libertad, pero la app sigue siendo de Williams. No es una venta."],
           ['<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 18h14"/>',"Tus registros siempre son tuyos","Si el servicio termina, el acceso se cierra y antes te entregamos todos tus registros en Excel."]]}
 ];
-let wPaso = 0, wAcepto = false, wCond = false;
+let wPaso = 0, wAcepto = false, wCond = false, wVista = false; // wVista: el administrador mira la bienvenida sin aceptar nada
 function revisarLicencia(){
   if(!S.session || isAdmin()) return;
   const l = LS.get(K.lic);
   if(l && l.version===LIC_VERSION) return;
-  wPaso = 0; wAcepto = false; wCond = false; renderBienvenida();
+  wPaso = 0; wAcepto = false; wCond = false; wVista = false; renderBienvenida();
 }
+function verBienvenida(){
+  if(!isAdmin()) return;
+  wPaso = 0; wAcepto = false; wCond = false; wVista = true; renderBienvenida();
+}
+function cerrarBienvenida(){ $("#welcome").hidden = true; $("#welcome").innerHTML = ""; document.body.style.overflow = ""; wVista = false; }
 function renderBienvenida(){
   const w = $("#welcome"), p = BIENVENIDA[wPaso], ult = wPaso===BIENVENIDA.length-1;
   w.hidden = false; document.body.style.overflow = "hidden";
   w.innerHTML = `<div class="w-in">
-    <div class="w-top">${ICON_APP}${ult ? "" : `<button type="button" class="w-skip" data-act="wSaltar">Saltar</button>`}</div>
+    <div class="w-top">${ICON_APP}${wVista ? `<button type="button" class="w-skip" data-act="wCerrar">Cerrar vista previa</button>` : ult ? "" : `<button type="button" class="w-skip" data-act="wSaltar">Saltar</button>`}</div>
     <div><span class="w-kick">${p.kick}</span><h1>${p.h}</h1><p class="w-lead">${p.lead}</p></div>
     <ul class="w-items">${p.items.map(([d,t,x])=>`<li>${wIc(d)}<div><b>${t}</b><span class="d">${x}</span></div></li>`).join("")}</ul>
     ${ult && wCond ? `<div class="w-cond">${condicionesHTML()}</div>` : ""}
@@ -2017,9 +2025,10 @@ document.addEventListener("click", ev=>{
   if(a==="wSig"){ wPaso = Math.min(wPaso+1, BIENVENIDA.length-1); renderBienvenida(); }
   else if(a==="wSaltar"){ wPaso = BIENVENIDA.length-1; renderBienvenida(); }
   else if(a==="wCond"){ ev.preventDefault(); wCond = !wCond; renderBienvenida(); }
+  else if(a==="wCerrar" || (a==="wEmpezar" && wVista)) cerrarBienvenida();
   else if(a==="wEmpezar" && wAcepto){
     LS.set(K.lic, {fecha:new Date().toISOString(), version:LIC_VERSION, dispositivo:tipoDispositivo()});
-    $("#welcome").hidden = true; $("#welcome").innerHTML = ""; document.body.style.overflow = "";
+    cerrarBienvenida();
     scheduleSync(200); toast("¡Listo! Ya puedes registrar tus mensajes.");
   }
 });

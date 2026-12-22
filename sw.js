@@ -1,7 +1,7 @@
 // Ads WVCapp · Crazy's Fitness · service worker
 // Guarda la app en el teléfono para que abra al instante y funcione sin señal.
 // Si cambias algún archivo de la app, sube el número de VERSION para que los teléfonos se actualicen.
-const VERSION = "ads-wvcapp-cf-v1.1.2";
+const VERSION = "ads-wvcapp-cf-v1.1.3";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"];
